@@ -40,10 +40,19 @@ input.who.field{border:2px solid var(--deep)}
 /* the rack */
 .rack{margin:26px 0 6px}
 .row{display:flex;justify-content:center;gap:10px;margin-bottom:10px}
-.pick{width:calc((100% - 20px)/3);background:none;border:0;color:var(--ivory);display:flex;flex-direction:column;align-items:center;gap:8px;font-size:13px;line-height:1.2}
-.ball{--c:#111;position:relative;display:grid;place-items:center;border-radius:50%;width:86px;height:86px;flex:none;background:radial-gradient(circle at 32% 26%,rgba(255,255,255,.55),rgba(255,255,255,0) 24%),radial-gradient(circle at 50% 45%,var(--c) 55%,color-mix(in srgb,var(--c),#000 45%) 100%);box-shadow:0 10px 14px rgba(3,20,45,.45)}
-.ball i{display:flex;align-items:center;justify-content:center;white-space:nowrap;line-height:1;width:52%;height:52%;border-radius:50%;background:var(--ivory);color:var(--ink);font:900 20px Anybody,sans-serif;font-style:normal;font-variant-numeric:tabular-nums}
-.pick[aria-pressed=true] .ball{outline:4px solid var(--gold);outline-offset:4px}
+.pick{width:calc((100% - 20px)/3);background:none;border:0;color:var(--ivory);display:flex;flex-direction:column;align-items:center;gap:15px;font-size:13px;line-height:1.2}
+.ball{--c:#111;position:relative;display:grid;place-items:center;border-radius:50%;width:86px;height:86px;flex:none;
+background:radial-gradient(ellipse 80% 34% at 54% 96%,rgba(255,255,255,.26),transparent 70%),radial-gradient(circle at 38% 30%,color-mix(in srgb,var(--c),#fff 26%) 0,var(--c) 36%,color-mix(in srgb,var(--c),#000 34%) 68%,color-mix(in srgb,var(--c),#000 68%) 100%);
+box-shadow:inset 0 0 0 1px rgba(255,255,255,.07),inset -5px -8px 16px rgba(0,0,0,.32),0 3px 4px rgba(0,0,0,.32),0 16px 22px -6px rgba(2,14,34,.7)}
+.ball::after{content:"";position:absolute;inset:0;border-radius:50%;pointer-events:none;background:radial-gradient(ellipse 13% 8% at 32% 19%,#fff 0,rgba(255,255,255,.85) 40%,transparent 100%),radial-gradient(ellipse 36% 23% at 37% 21%,rgba(255,255,255,.5),transparent 100%),radial-gradient(circle at 50% 50%,transparent 62%,rgba(160,205,255,.2) 69%,transparent 71%)}
+.ball i{display:flex;align-items:center;justify-content:center;white-space:nowrap;line-height:1;width:52%;height:52%;border-radius:50%;background:radial-gradient(circle at 40% 34%,#fff 0,#f8f5ea 45%,#d8d1bd 100%);box-shadow:inset 0 -2px 4px rgba(90,70,30,.22),0 0 0 1px rgba(0,0,0,.22);color:var(--ink);font:900 20px Anybody,sans-serif;font-style:normal;font-variant-numeric:tabular-nums}
+.holder{position:relative;display:block;width:86px;height:86px}
+.holder .ball{transition:transform .5s cubic-bezier(.3,1.4,.5,1)}
+.ring{position:absolute;inset:-10px;width:106px;height:106px;transform:rotate(-90deg);pointer-events:none;overflow:visible}
+.ring circle{fill:none;stroke:var(--gold);stroke-width:4.5;stroke-linecap:round;stroke-dasharray:100;stroke-dashoffset:100;opacity:0;transition:stroke-dashoffset .75s cubic-bezier(.65,0,.35,1),opacity 0s linear .75s}
+.pick[aria-pressed=true] .ring circle{stroke-dashoffset:0;opacity:1;transition:stroke-dashoffset .75s cubic-bezier(.65,0,.35,1),opacity 0s}
+.pick[aria-pressed=true] .holder .ball{transform:scale(1.05)}
+@media (prefers-reduced-motion:reduce){.ring circle,.holder .ball{transition:none!important}}
 .ball.big{width:220px;height:220px;margin:22px auto}
 .ball.big i{width:56%;height:56%;font-size:58px}
 .ball.big small{display:block;font:700 13px Figtree;margin-top:-6px}
@@ -67,7 +76,7 @@ ul.missed li{background:none;border:1px dashed var(--chalk);color:var(--chalk)}
 .points.zero{color:var(--ivory)}
 .sum{display:flex;justify-content:center;gap:14px;margin-top:24px}
 .sum .ball i{width:68%;height:68%;font-size:17px}
-.sum>div{display:flex;flex-direction:column;align-items:center;gap:8px;font-size:13px;color:var(--chalk);width:100px}
+.sum>div{display:flex;flex-direction:column;align-items:center;gap:15px;font-size:13px;color:var(--chalk);width:100px}
 /* vault */
 .vrow{display:block;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid rgba(248,245,234,.18);color:var(--ivory);padding:13px 0}
 .vrow span{float:right;color:var(--chalk);font-variant-numeric:tabular-nums}
@@ -176,6 +185,7 @@ function rng(a){return()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Ma
 function today(){const r=rng(DAY*7919),a=[...IDS];for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a.slice(0,6);}
 const streak=()=>S.last>=DAY-1?S.streak||0:0;
 const worth=c=>c*c;
+const HEADLINES=["How much do you really know?","Big talk. Now prove it.","Your mouth says 20. Can your brain?","One short is zero.","Call it like you mean it.","Are you bluffing yourself?","Confidence is cheap. Name them.","It was on the tip of your tongue.","Play it safe or look like a genius?","You knew that one. Didn’t you?","45 seconds. No excuses.","How sure are you, really?","Your ego picked a number.","Think you know the world?","Dare to call higher today?","Know-it-all? Show us.","Brave call or empty talk?","Don’t choke on the last one.","Yesterday was luck. Today?","The clock doesn’t care what you almost knew.","Back yourself.","What’s your real number?","Easy, until the clock starts.","Put your knowledge where your mouth is.","Greedy calls win big. Or nothing.","Your friends think they know more.","So close is still zero.","Trust your brain?","Call high. Sweat later.","Prove you paid attention in school."];
 let timer=null;
 let ac=null;
 function audio(){if(S.muted)return null;try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();if(ac.state==="suspended")ac.resume();}catch(e){}return ac;}
@@ -184,13 +194,25 @@ function tone(freq,at,len,vol,type="sine"){
   o.type=type;o.frequency.value=freq;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+.004);g.gain.exponentialRampToValueAtTime(.0001,t+len);
   o.connect(g).connect(a.destination);o.start(t);o.stop(t+len+.02);
 }
-// glassy bling that climbs a pentatonic scale with every answer
-function bling(n){if(!audio())return;const f=880*Math.pow(2,[0,2,4,7,9,12,14,16][Math.min(n-1,7)]/12);
-  tone(f,0,.35,.16);tone(f*1.5,.06,.45,.11);tone(f*3.01,.06,.25,.035);}
+// the higher the call, the lower the first bling; reaching the call always lands on the same note
+function bling(n,call){if(!audio())return;const span=Math.min(24,(call-1)*1.25),st=n>=call?0:-span*(call-n)/(call-1),f=1760*Math.pow(2,st/12);
+  tone(f,0,.4,.15);tone(f*2,.005,.22,.04);tone(f*1.5,.05,.4,.07);}
 function fanfare(){if(!audio())return;[1047,1319,1568,2093].forEach((f,i)=>{tone(f,.12+i*.07,.55,.12);tone(f*2,.12+i*.07,.3,.03);});}
 function buzz(){if(!audio())return;tone(196,0,.3,.12,"triangle");tone(147,.14,.45,.12,"triangle");}
-// wooden clock tick
-function tick(high,strength){if(!audio())return;const f=high?2100:1550;tone(f,0,.045,.09+.12*strength,"triangle");tone(f*.42,0,.07,.08+.1*strength);}
+// mechanical timer: filtered clicks, alternating tick and tock
+let noise=null;
+function click(at,freq,q,vol,len){
+  const a=ac,t=a.currentTime+at+.005;
+  if(!noise){noise=a.createBuffer(1,Math.ceil(a.sampleRate*.1),a.sampleRate);const d=noise.getChannelData(0);let x=12345;for(let i=0;i<d.length;i++){x=(x*16807)%2147483647;d[i]=x/1073741823.5-1;}}
+  const src=a.createBufferSource(),f=a.createBiquadFilter(),g=a.createGain();src.buffer=noise;f.type="bandpass";f.frequency.value=freq;f.Q.value=q;
+  g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+len);
+  src.connect(f).connect(g).connect(a.destination);src.start(t);src.stop(t+len+.01);
+}
+function tick(high,strength){if(!audio())return;const v=1+strength*.7,p=high?1:.76;
+  click(0,3600*p,7,.85*v,.022);   // the strike
+  click(0,1350*p,16,1.3*v,.07);   // the case ringing
+  click(.014,5600*p,5,.3*v,.012); // the escapement catching
+}
 function muteIcon(){const b=$("mute");b.setAttribute("aria-label",S.muted?"Turn sound on":"Turn sound off");
   b.innerHTML=`<svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 9h4l5-4v14l-5-4H3z"/><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="${S.muted?"M16 9l6 6M22 9l-6 6":"M16 9q2.5 3 0 6M19 6q5 6 0 12"}"/></svg>`;}
 
@@ -202,8 +224,8 @@ function home(){
   if(S.rounds.length>=3&&S.rounds.every(r=>r.done))return daySummary();
   if(S.draft.length===3&&S.rounds.length)return nextUp();
   const six=today();let sel=[];
-  const pick=(id,i)=>`<button class="pick" data-id="${id}" aria-pressed="false">${ball(COLORS[i],CATS[id].items.length)}<span>${CATS[id].name}</span></button>`;
-  view(`<div class="center"><h1>How much do you really know?</h1><p>Pick three balls. Call how many you can name. Miss your call by one and you get nothing.</p></div>
+  const pick=(id,i)=>`<button class="pick" data-id="${id}" aria-pressed="false"><span class="holder">${ball(COLORS[i],CATS[id].items.length)}<svg class="ring" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="47" pathLength="100"/></svg></span><span>${CATS[id].name}</span></button>`;
+  view(`<div class="center"><h1>${HEADLINES[(DAY-1)%HEADLINES.length]}</h1><p>Pick three balls. Call how many you can name. Miss your call by one and you get nothing.</p></div>
   <div class="rack">${[[0,3],[3,5],[5,6]].map(([a,b])=>`<div class="row">${six.slice(a,b).map((id,k)=>pick(id,a+k)).join("")}</div>`).join("")}</div>
   <button class="main" id="go" disabled>Pick 3 categories</button>`);
   m.querySelectorAll(".pick").forEach(b=>b.onclick=()=>{
@@ -258,7 +280,7 @@ function play(c,call,mode){
   const input=$("a");input.focus();
   function hit(it){
     found.push(it);input.value="";$("msg").textContent="";
-    bling(found.length);if(found.length===call)fanfare();
+    bling(found.length,call);if(found.length===call)fanfare();
     const b=$("tb").firstElementChild;b.querySelector("i").textContent=found.length;
     if(found.length>=call)b.classList.add("hit");
     $("left").textContent=found.length<call?`${call-found.length} to go`:"Called it. Extras fill your vault.";
@@ -449,7 +471,7 @@ $("home").onclick=()=>{if(!busy())home();};
 $("vaultBtn").onclick=()=>{if(!busy())vault();};
 $("accBtn").onclick=()=>{if(!busy())account();};
 $("helpBtn").onclick=()=>{if(!busy())$("help").showModal();};
-$("mute").onclick=()=>{S.muted=!S.muted;save();muteIcon();if(!S.muted)bling(1);};
+$("mute").onclick=()=>{S.muted=!S.muted;save();muteIcon();if(!S.muted)bling(3,3);};
 function route(){
   const h=/^#x-([a-z]{2})-(\d{1,3})-(\d{1,3})-([A-Za-z]{1,16})$/.exec(location.hash);
   if(h&&CATS[h[1]]){
